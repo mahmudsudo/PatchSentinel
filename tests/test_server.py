@@ -3,6 +3,7 @@ import threading
 import unittest
 from http.server import ThreadingHTTPServer
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 
 from patchsentinel.server import Handler
 
@@ -37,7 +38,7 @@ class ServerTests(unittest.TestCase):
     def test_empty_log_is_rejected(self):
         body = json.dumps({"log": " "}).encode()
         request = Request(self.base + "/api/analyze", data=body, headers={"Content-Type": "application/json"})
-        with self.assertRaises(Exception):
+        with self.assertRaises(HTTPError):
             urlopen(request)
 
 
