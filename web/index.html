@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>PatchSentinel — CI failure intelligence</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--line:#26364d;--muted:#94a8c4;--text:#eaf1fb;--accent:#76e0b5;--red:#ff8f8f}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#18314b 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1040px;margin:auto;padding:42px 22px 70px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:55px}.brand{font-weight:800;letter-spacing:.02em}.brand span{color:var(--accent)}.status{font-size:12px;color:var(--accent);border:1px solid #2d6858;border-radius:99px;padding:5px 10px}
+.hero{max-width:730px;margin-bottom:32px}.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.hero h1{font-size:clamp(36px,7vw,62px);line-height:1.02;letter-spacing:-.045em;margin:14px 0}.hero p{color:var(--muted);font-size:17px;max-width:650px}
+.panel{background:linear-gradient(145deg,#142238,#101a2b);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 20px 70px #0003}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.toolbar label{font-weight:700}.hint{color:var(--muted);font-size:12px}
+textarea{width:100%;min-height:250px;resize:vertical;background:#091321;border:1px solid #31445f;border-radius:12px;padding:16px;color:#d9e8fb;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;outline:none}textarea:focus{border-color:var(--accent)}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}button{border:1px solid #354962;border-radius:10px;padding:10px 15px;background:#1a2a40;color:var(--text);font-weight:700;cursor:pointer}button.primary{background:var(--accent);border-color:var(--accent);color:#071710}button:disabled{opacity:.55;cursor:wait}
+.result{display:none;margin-top:20px}.result.visible{display:block}.result-head{display:flex;justify-content:space-between;gap:16px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:16px}.result h2{font-size:23px;margin:0}.pill{font-size:11px;text-transform:uppercase;letter-spacing:.08em;border-radius:99px;padding:5px 9px;background:#1d493d;color:var(--accent)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.item{background:#0b1626;border:1px solid #24354b;border-radius:12px;padding:14px}.item h3{margin:0 0 6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.item p{margin:0;white-space:pre-wrap}.evidence{margin-top:14px}.evidence pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#08111d;border:1px solid #24354b;border-radius:10px;padding:12px;color:#c6d6e9;font:12px/1.5 ui-monospace,monospace}.error{color:var(--red);margin-top:12px}.foot{color:var(--muted);font-size:12px;margin-top:22px;text-align:center}
+@media(max-width:640px){main{padding:25px 14px 45px}.top{margin-bottom:38px}.panel{padding:15px}.grid{grid-template-columns:1fr}.result-head{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top"><div class="brand">PATCH<span>SENTINEL</span></div><div class="status">● READ-ONLY ANALYSIS</div></header>
+  <section class="hero">
+    <div class="eyebrow">CI failure intelligence</div>
+    <h1>Find the failure.<br><span style="color:var(--accent)">Know what to fix.</span></h1>
+    <p>Turn noisy build logs into an evidence-backed diagnosis, a likely root cause and a concrete next step. No speculative rewrites. No silent code changes.</p>
+  </section>
+  <section class="panel">
+    <div class="toolbar"><label for="log">Paste a failed CI log</label><span class="hint">Up to 1 MB · kept in this request only</span></div>
+    <textarea id="log" spellcheck="false" placeholder="Paste compiler output, test failures, GitHub Actions logs, npm errors…"></textarea>
+    <div class="actions">
+      <button class="primary" id="analyze">Analyze failure</button>
+      <button id="sample">Load sample log</button>
+      <button id="clear">Clear</button>
+      <span class="hint" id="message" role="status"></span>
+    </div>
+    <div class="error" id="error" role="alert"></div>
+    <section class="result" id="result" aria-live="polite">
+      <div class="result-head"><div><div class="eyebrow">Diagnosis</div><h2 id="title">—</h2></div><span class="pill" id="confidence">— confidence</span></div>
+      <div class="grid">
+        <div class="item"><h3>Failure category</h3><p id="category">—</p></div>
+        <div class="item"><h3>Likely root cause</h3><p id="cause">—</p></div>
+        <div class="item" style="grid-column:1/-1"><h3>Recommended next step</h3><p id="next">—</p></div>
+      </div>
+      <div class="evidence"><h3 class="hint">Source evidence</h3><div id="evidence"></div></div>
+      <div class="actions"><button id="copy">Copy JSON report</button><span class="hint">Evidence references original log line numbers.</span></div>
+    </section>
+  </section>
+  <p class="foot">PatchSentinel is experimental. It analyzes untrusted logs as data and never executes commands or applies patches.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let latest=null;
+const sample="   Compiling demo v0.1.0 (/workspace/demo)\nerror[E0432]: unresolved import `crate::store`\n --> src/main.rs:4:5\n  |\n4 | use crate::store::Cache;\n  |     ^^^^^^^^^^^^^^^^^^^ no `store` in the root\nerror: could not compile `demo` due to previous error\n";
+$("sample").addEventListener("click",()=>{$("log").value=sample;$("error").textContent="";});
+$("clear").addEventListener("click",()=>{$("log").value="";$("result").classList.remove("visible");$("error").textContent="";$("message").textContent="";latest=null;});
+$("analyze").addEventListener("click",async()=>{
+ const log=$("log").value;if(!log.trim()){$("error").textContent="Paste a CI log before running analysis.";return;}
+ $("analyze").disabled=true;$("message").textContent="Analyzing…";$("error").textContent="";
+ try{
+  const response=await fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({log})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"Analysis failed.");
+  latest=data;$("title").textContent=data.title;$("category").textContent=data.category;$("confidence").textContent=data.confidence+" confidence";$("cause").textContent=data.likely_cause;$("next").textContent=data.next_step;
+  $("evidence").innerHTML="";
+  if(data.evidence.length){for(const item of data.evidence){const pre=document.createElement("pre");pre.textContent="Line "+item.line+"  "+item.text;$("evidence").appendChild(pre);}}
+  else $("evidence").textContent="No matching evidence found.";
+  $("result").classList.add("visible");$("message").textContent="Analysis complete.";
+ }catch(error){$("error").textContent=error.message;$("message").textContent="";}
+ finally{$("analyze").disabled=false;}
+});
+$("copy").addEventListener("click",async()=>{if(!latest)return;await navigator.clipboard.writeText(JSON.stringify(latest,null,2));$("message").textContent="JSON report copied.";});
+</script>
+</body>
+</html>
