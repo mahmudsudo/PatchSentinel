@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 
-from .engine import analyze
+from .agent import analyze_with_agent
 from .futureagi import evaluate_report
 
 WEB_ROOT = Path(__file__).resolve().parent.parent / "web"
@@ -48,7 +48,8 @@ class Handler(BaseHTTPRequestHandler):
             log = payload.get("log")
             if not isinstance(log, str) or not log.strip():
                 raise ValueError("Provide a non-empty CI log string.")
-            report = analyze(log)
+            use_ai = payload.get("use_ai", False) is True
+            report, agent_mode = analyze_with_agent(log, use_ai=use_ai)
             try:
                 evaluations = {"available": True, "checks": evaluate_report(report)}
             except RuntimeError as exc:
@@ -57,6 +58,7 @@ class Handler(BaseHTTPRequestHandler):
                 evaluations = {"available": False, "reason": f"Evaluation failed: {type(exc).__name__}"}
             result = report.to_dict()
             result["futureagi"] = evaluations
+            result["agent_mode"] = agent_mode
             body = json.dumps(result).encode("utf-8")
             self._send(200, body, "application/json; charset=utf-8")
         except (ValueError, TypeError, json.JSONDecodeError) as exc:
