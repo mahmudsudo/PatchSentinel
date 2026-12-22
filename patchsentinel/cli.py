@@ -47,10 +47,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "investigate":
         result = investigate(content, args.repo)
+        diagnosis = result["diagnosis"]
         if args.format == "json":
             print(json.dumps(result, indent=2))
         else:
-            diagnosis = result["diagnosis"]
             print(f"FAILED  {diagnosis['title']} ({diagnosis['confidence']} confidence)")
             print(f"Cause: {diagnosis['likely_cause']}")
             print(f"Next: {diagnosis['next_step']}")
