@@ -29,7 +29,7 @@ cat ./ci.log | python -m patchsentinel analyze -
 python -m patchsentinel analyze ./ci.log --format json
 python -m patchsentinel investigate ./ci.log --repo .
 python -m patchsentinel serve --host 127.0.0.1 --port 8000
-python -m pip install -e '.[futureagi]'
+python -m pip install -e .
 python -m patchsentinel evaluate ./ci.log
 ```
 
