@@ -23,7 +23,7 @@ The CLI also supports: python -m patchsentinel evaluate <log>.
 1. Open the live demo.
 2. Load the Rust unresolved-import sample.
 3. Run analysis and show the diagnosis, confidence, exact evidence lines and next step.
-4. Show Future AGI evaluation results and why each check passed.
+4. Opt in to AI reasoning with a redacted log, show the refined diagnosis, then show Future AGI evaluation results and why each check passed.
 5. Load the npm invalid-version sample and show a different failure category.
 6. Explain the read-only boundary: no command execution, automatic patching or secret access.
 
@@ -32,7 +32,7 @@ CI logs tell you that something failed. They rarely tell you what to fix first.
 
 I built PatchSentinel to turn noisy build output into evidence-backed diagnoses: root cause, exact log lines, confidence and a minimal next step.
 
-Future AGI evaluates whether each report is actionable and evidence-backed.
+An optional redaction-first reasoning agent can refine the diagnosis when the user opts in. Future AGI evaluates whether each final report is actionable and evidence-backed.
 
 Demo: https://patchsentinel.onrender.com
 Code: https://github.com/mahmudsudo/PatchSentinel
