@@ -48,7 +48,7 @@ class InvestigatorTests(unittest.TestCase):
             self.assertEqual(result["diagnosis"]["category"], "rust.compile")
             self.assertEqual(result["source_context"][0]["target_line"], 2)
             self.assertFalse(result["repair_plan"]["automatic_changes"])
-            self.assertIn("src/main.rs", source.read_text(encoding="utf-8"))
+            self.assertIn("missing();", source.read_text(encoding="utf-8"))
 
     def test_unresolved_module_candidates(self):
         from tempfile import TemporaryDirectory
