@@ -12,6 +12,9 @@ license = { text = "MIT" }
 authors = [{ name = "Mahmud Bello" }]
 dependencies = []
 
+[project.optional-dependencies]
+futureagi = ["agent-learning-kit==0.3.8"]
+
 [project.scripts]
 patchsentinel = "patchsentinel.cli:main"
 
