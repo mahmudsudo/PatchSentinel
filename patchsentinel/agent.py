@@ -66,7 +66,7 @@ def analyze_with_agent(log: str, use_ai: bool = False) -> tuple[Diagnosis, str]:
             "allowed_confidence": sorted(ALLOWED_CONFIDENCE),
         }
         response = client.responses.create(
-            model=os.getenv("OPENAI_MODEL", "gpt-6.3-astra"),
+            model=os.getenv("OPENAI_MODEL", "gpt-6.1-sol"),
             instructions=(
                 "You are PatchSentinel, a cautious CI failure diagnosis agent. "
                 "Use only the supplied redacted CI log and deterministic diagnosis. "
@@ -76,6 +76,25 @@ def analyze_with_agent(log: str, use_ai: bool = False) -> tuple[Diagnosis, str]:
                 "Keep the next step minimal and safe. Never suggest printing secrets."
             ),
             input=json.dumps(prompt, ensure_ascii=False),
+            text={
+                "format": {
+                    "type": "json_schema",
+                    "name": "patchsentinel_diagnosis",
+                    "strict": True,
+                    "schema": {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "properties": {
+                            "title": {"type": "string", "maxLength": 120},
+                            "category": {"type": "string", "enum": sorted(ALLOWED_CATEGORIES)},
+                            "confidence": {"type": "string", "enum": sorted(ALLOWED_CONFIDENCE)},
+                            "likely_cause": {"type": "string", "maxLength": 600},
+                            "next_step": {"type": "string", "maxLength": 600},
+                        },
+                        "required": ["title", "category", "confidence", "likely_cause", "next_step"],
+                    },
+                },
+            },
             max_output_tokens=350,
         )
         result = json.loads(response.output_text)
