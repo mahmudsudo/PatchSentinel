@@ -28,7 +28,7 @@ textarea{width:100%;min-height:250px;resize:vertical;background:#091321;border:1
   <section class="panel">
     <div class="toolbar"><label for="log">Paste a failed CI log</label><span class="hint">Up to 1 MB · kept in this request only</span></div>
     <textarea id="log" spellcheck="false" placeholder="Paste compiler output, test failures, GitHub Actions logs, npm errors…"></textarea>
-    <label style="display:flex;align-items:center;gap:9px;margin:12px 0;color:var(--muted);font-size:12px"><input id="use-ai" type="checkbox" style="width:auto"> Use AI reasoning on a redacted copy (requires OPENAI_API_KEY)</label>
+    <label style="display:flex;align-items:center;gap:9px;margin:12px 0;color:var(--muted);font-size:12px"><input id="use-ai" type="checkbox" style="width:auto"> Send a redacted log copy to the configured AI provider for reasoning (requires OPENAI_API_KEY)</label>
     <div class="hint">Common credential patterns are redacted before analysis. Keep secrets out of logs whenever possible.</div>
     <div class="actions">
       <button class="primary" id="analyze">Analyze failure</button>
