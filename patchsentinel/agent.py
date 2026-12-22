@@ -34,8 +34,8 @@ ALLOWED_CONFIDENCE = {"low", "medium", "high"}
 def redact_secrets(log: str) -> str:
     """Redact common credentials before analysis or optional model submission."""
     value = _PRIVATE_KEY_BLOCK.sub("[REDACTED PRIVATE KEY BLOCK]", log)
-    value = _SECRET_ASSIGNMENT.sub(r"\1[REDACTED]", value)
     value = _BEARER.sub("Bearer [REDACTED]", value)
+    value = _SECRET_ASSIGNMENT.sub(r"\1[REDACTED]", value)
     value = _GITHUB_TOKEN.sub("[REDACTED GITHUB TOKEN]", value)
     value = _OPENAI_TOKEN.sub("[REDACTED API TOKEN]", value)
     value = _AWS_KEY.sub("[REDACTED AWS KEY]", value)
