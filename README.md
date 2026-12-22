@@ -22,12 +22,12 @@ A failed pipeline often leaves an engineer scanning thousands of lines to find o
 Requires Python 3.11+.
 
 ```bash
-python -m patchesentinel analyze ./ci.log
-cat ./ci.log | python -m patchesentinel analyze -
-python -m patchesentinel analyze ./ci.log --format json
-python -m patchesentinel investigate ./ci.log --repo .
+python -m patchsentinel analyze ./ci.log
+cat ./ci.log | python -m patchsentinel analyze -
+python -m patchsentinel analyze ./ci.log --format json
+python -m patchsentinel investigate ./ci.log --repo .
 python -m pip install -e '.[futureagi]'
-python -m patchesentinel evaluate ./ci.log
+python -m patchsentinel evaluate ./ci.log
 ```
 
 No runtime dependencies are required.
@@ -77,7 +77,7 @@ Next step: Check the module declaration and visibility, then verify the import p
 
 ```bash
 python -m unittest discover -s tests -v
-python -m patchesentinel analyze tests/fixtures/rust_missing_module.log
+python -m patchsentinel analyze tests/fixtures/rust_missing_module.log
 ```
 
 ## Safety
