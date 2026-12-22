@@ -36,6 +36,9 @@ def main(argv: list[str] | None = None) -> int:
     investigation.add_argument("log", help="Path to log file, or '-' for stdin.")
     investigation.add_argument("--repo", default=".", help="Repository root (default: current directory).")
     investigation.add_argument("--format", choices=("text", "json"), default="json")
+    serve = sub.add_parser("serve", help="Start the interactive local web demo.")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8000)
     evaluation = sub.add_parser("evaluate", help="Evaluate report quality with Future AGI local metrics.")
     evaluation.add_argument("log", help="Path to log file, or '-' for stdin.")
     args = parser.parse_args(argv)
@@ -44,6 +47,11 @@ def main(argv: list[str] | None = None) -> int:
     except OSError as exc:
         print(f"patchsentinel: {exc}", file=sys.stderr)
         return 2
+
+    if args.command == "serve":
+        from .server import serve as run_server
+        run_server(args.host, args.port)
+        return 0
 
     if args.command == "investigate":
         result = investigate(content, args.repo)
