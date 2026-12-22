@@ -33,10 +33,6 @@ class AnalyzeTests(unittest.TestCase):
         self.assertLessEqual(len(report.evidence), 4)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class InvestigatorTests(unittest.TestCase):
     def test_collects_source_context_without_writing_files(self):
         from pathlib import Path
@@ -63,3 +59,7 @@ class InvestigatorTests(unittest.TestCase):
             result = investigate("error[E0432]: unresolved import `crate::store`", directory)
             self.assertEqual(result["module_check"]["module"], "store")
             self.assertEqual(result["module_check"]["existing_paths"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()
