@@ -25,6 +25,7 @@ Requires Python 3.11+.
 python -m patchesentinel analyze ./ci.log
 cat ./ci.log | python -m patchesentinel analyze -
 python -m patchesentinel analyze ./ci.log --format json
+python -m patchesentinel investigate ./ci.log --repo .
 python -m pip install -e '.[futureagi]'
 python -m patchesentinel evaluate ./ci.log
 ```
@@ -66,6 +67,7 @@ Next step: Check the module declaration and visibility, then verify the import p
 - [x] Dependency-free log ingestion and diagnosis
 - [x] Human and JSON reports
 - [x] Evidence line references
+- [x] Repository-aware source context and safe repair plans
 - [x] Regression tests and CI
 - [x] Future AGI local evaluation integration (no API credentials required)
 - [ ] Repository-aware context and patch validation
