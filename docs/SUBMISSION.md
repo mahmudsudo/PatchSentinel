@@ -37,6 +37,8 @@ An optional redaction-first reasoning agent can refine the diagnosis when the us
 Demo: https://patchsentinel.onrender.com
 Code: https://github.com/mahmudsudo/PatchSentinel
 
+@FutureAGI #FutureAGIHacks
+
 ## 3-minute video outline
 0:00–0:25 — Problem: a failed pipeline can dump thousands of lines on an engineer. The real problem is finding the first actionable failure without guessing.
 
