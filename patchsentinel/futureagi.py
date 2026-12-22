@@ -19,11 +19,12 @@ def evaluate_report(report: Diagnosis) -> dict:
         ) from exc
 
     rendered = "\n".join([
-        report.title,
-        report.category,
-        report.confidence,
-        report.likely_cause,
-        report.next_step,
+        f"Title: {report.title}",
+        f"Category: {report.category}",
+        f"Confidence: {report.confidence}",
+        f"Likely cause: {report.likely_cause}",
+        f"Next step: {report.next_step}",
+        "Evidence:",
         *[f"line {item.line}: {item.text}" for item in report.evidence],
     ])
     # Local string metrics run inside the process and require no API key.
