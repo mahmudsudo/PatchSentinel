@@ -1,6 +1,6 @@
 import unittest
 
-from patchesentinel.engine import analyze
+from patchsentinel.engine import analyze
 
 
 class AnalyzeTests(unittest.TestCase):
@@ -37,7 +37,7 @@ class InvestigatorTests(unittest.TestCase):
     def test_collects_source_context_without_writing_files(self):
         from pathlib import Path
         from tempfile import TemporaryDirectory
-        from patchesentinel.investigator import investigate
+        from patchsentinel.investigator import investigate
 
         with TemporaryDirectory() as directory:
             source = Path(directory) / "src" / "main.rs"
@@ -53,7 +53,7 @@ class InvestigatorTests(unittest.TestCase):
     def test_unresolved_module_candidates(self):
         from tempfile import TemporaryDirectory
         from pathlib import Path
-        from patchesentinel.investigator import investigate
+        from patchsentinel.investigator import investigate
 
         with TemporaryDirectory() as directory:
             result = investigate("error[E0432]: unresolved import `crate::store`", directory)
