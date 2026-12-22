@@ -28,6 +28,8 @@ textarea{width:100%;min-height:250px;resize:vertical;background:#091321;border:1
   <section class="panel">
     <div class="toolbar"><label for="log">Paste a failed CI log</label><span class="hint">Up to 1 MB · kept in this request only</span></div>
     <textarea id="log" spellcheck="false" placeholder="Paste compiler output, test failures, GitHub Actions logs, npm errors…"></textarea>
+    <label style="display:flex;align-items:center;gap:9px;margin:12px 0;color:var(--muted);font-size:12px"><input id="use-ai" type="checkbox" style="width:auto"> Use AI reasoning on a redacted copy (requires OPENAI_API_KEY)</label>
+    <div class="hint">Common credential patterns are redacted before analysis. Keep secrets out of logs whenever possible.</div>
     <div class="actions">
       <button class="primary" id="analyze">Analyze failure</button>
       <button id="sample">Load sample log</button>
@@ -36,7 +38,7 @@ textarea{width:100%;min-height:250px;resize:vertical;background:#091321;border:1
     </div>
     <div class="error" id="error" role="alert"></div>
     <section class="result" id="result" aria-live="polite">
-      <div class="result-head"><div><div class="eyebrow">Diagnosis</div><h2 id="title">—</h2></div><span class="pill" id="confidence">— confidence</span></div>
+      <div class="result-head"><div><div class="eyebrow">Diagnosis</div><h2 id="title">—</h2><div class="hint" id="agent-mode">—</div></div><span class="pill" id="confidence">— confidence</span></div>
       <div class="grid">
         <div class="item"><h3>Failure category</h3><p id="category">—</p></div>
         <div class="item"><h3>Likely root cause</h3><p id="cause">—</p></div>
@@ -59,9 +61,9 @@ $("analyze").addEventListener("click",async()=>{
  const log=$("log").value;if(!log.trim()){$("error").textContent="Paste a CI log before running analysis.";return;}
  $("analyze").disabled=true;$("message").textContent="Analyzing…";$("error").textContent="";
  try{
-  const response=await fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({log})});
+  const response=await fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({log,use_ai:$("use-ai").checked})});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"Analysis failed.");
-  latest=data;$("title").textContent=data.title;$("category").textContent=data.category;$("confidence").textContent=data.confidence+" confidence";$("cause").textContent=data.likely_cause;$("next").textContent=data.next_step;
+  latest=data;$("title").textContent=data.title;$("agent-mode").textContent="Analysis mode: "+(data.agent_mode||"deterministic");$("category").textContent=data.category;$("confidence").textContent=data.confidence+" confidence";$("cause").textContent=data.likely_cause;$("next").textContent=data.next_step;
   $("evidence").innerHTML="";
   if(data.evidence.length){for(const item of data.evidence){const pre=document.createElement("pre");pre.textContent="Line "+item.line+"  "+item.text;$("evidence").appendChild(pre);}}
   else $("evidence").textContent="No matching evidence found.";
