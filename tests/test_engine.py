@@ -42,8 +42,8 @@ class InvestigatorTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             source = Path(directory) / "src" / "main.rs"
             source.parent.mkdir()
-            source.write_text("fn main() {\\n    missing();\\n}\\n", encoding="utf-8")
-            log = "error[E0425]: cannot find value `missing` in this scope\\n --> src/main.rs:2:5"
+            source.write_text("fn main() {\n    missing();\n}\n", encoding="utf-8")
+            log = "error[E0425]: cannot find value `missing` in this scope\n --> src/main.rs:2:5"
             result = investigate(log, directory)
             self.assertEqual(result["diagnosis"]["category"], "rust.compile")
             self.assertEqual(result["source_context"][0]["target_line"], 2)
