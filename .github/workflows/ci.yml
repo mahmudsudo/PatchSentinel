@@ -19,6 +19,8 @@ jobs:
           python-version: "3.12"
       - name: Install package
         run: python -m pip install -e .
+      - name: Verify package import
+        run: python -c "import os, sys; print(os.getcwd()); print(sys.path); print(os.listdir('.')); print(os.listdir('patchsentinel')); import patchesentinel; print(patchsentinel.__file__)"
       - name: Run unit tests
         env:
           PYTHONPATH: ${{ github.workspace }}
