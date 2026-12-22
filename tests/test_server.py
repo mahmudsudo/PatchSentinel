@@ -34,6 +34,8 @@ class ServerTests(unittest.TestCase):
             result = json.loads(response.read())
         self.assertEqual(result["category"], "rust.compile")
         self.assertEqual(result["confidence"], "high")
+        self.assertTrue(result["futureagi"]["available"])
+        self.assertTrue(all(check["passed"] for check in result["futureagi"]["checks"].values()))
 
     def test_empty_log_is_rejected(self):
         body = json.dumps({"log": " "}).encode()
