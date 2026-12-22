@@ -16,6 +16,8 @@ A failed pipeline often leaves an engineer scanning thousands of lines to find o
 - Produces concise human output or JSON for agent workflows.
 - Assigns a confidence level and recommends a minimal next step.
 - Includes tests and a GitHub Actions CI workflow.
+- Provides a browser demo and JSON HTTP API.
+- Can inspect repository source context without modifying files.
 
 ## Quick start
 
@@ -26,6 +28,7 @@ python -m patchsentinel analyze ./ci.log
 cat ./ci.log | python -m patchsentinel analyze -
 python -m patchsentinel analyze ./ci.log --format json
 python -m patchsentinel investigate ./ci.log --repo .
+python -m patchsentinel serve --host 127.0.0.1 --port 8000
 python -m pip install -e '.[futureagi]'
 python -m patchsentinel evaluate ./ci.log
 ```
