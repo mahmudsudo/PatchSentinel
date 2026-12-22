@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 from .engine import analyze
+from .futureagi import evaluate_report
 
 WEB_ROOT = Path(__file__).resolve().parent.parent / "web"
 
@@ -48,7 +49,15 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(log, str) or not log.strip():
                 raise ValueError("Provide a non-empty CI log string.")
             report = analyze(log)
-            body = json.dumps(report.to_dict()).encode("utf-8")
+            try:
+                evaluations = {"available": True, "checks": evaluate_report(report)}
+            except RuntimeError as exc:
+                evaluations = {"available": False, "reason": str(exc)}
+            except Exception as exc:
+                evaluations = {"available": False, "reason": f"Evaluation failed: {type(exc).__name__}"}
+            result = report.to_dict()
+            result["futureagi"] = evaluations
+            body = json.dumps(result).encode("utf-8")
             self._send(200, body, "application/json; charset=utf-8")
         except (ValueError, TypeError, json.JSONDecodeError) as exc:
             body = json.dumps({"error": str(exc)}).encode("utf-8")
