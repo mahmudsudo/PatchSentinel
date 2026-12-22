@@ -25,6 +25,8 @@ Requires Python 3.11+.
 python -m patchesentinel analyze ./ci.log
 cat ./ci.log | python -m patchesentinel analyze -
 python -m patchesentinel analyze ./ci.log --format json
+python -m pip install -e '.[futureagi]'
+python -m patchesentinel evaluate ./ci.log
 ```
 
 No runtime dependencies are required.
@@ -65,7 +67,7 @@ Next step: Check the module declaration and visibility, then verify the import p
 - [x] Human and JSON reports
 - [x] Evidence line references
 - [x] Regression tests and CI
-- [ ] Future AGI evaluation integration (requires event credentials/API contract)
+- [x] Future AGI local evaluation integration (no API credentials required)
 - [ ] Repository-aware context and patch validation
 - [ ] Before/after CI evaluation
 
