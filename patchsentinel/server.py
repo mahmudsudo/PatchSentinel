@@ -45,6 +45,8 @@ class Handler(BaseHTTPRequestHandler):
             if length <= 0 or length > 1_000_000:
                 raise ValueError("Request body must be between 1 byte and 1 MB.")
             payload = json.loads(self.rfile.read(length))
+            if not isinstance(payload, dict):
+                raise ValueError("Request body must be a JSON object.")
             log = payload.get("log")
             if not isinstance(log, str) or not log.strip():
                 raise ValueError("Provide a non-empty CI log string.")
