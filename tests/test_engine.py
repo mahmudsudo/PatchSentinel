@@ -35,3 +35,31 @@ class AnalyzeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class InvestigatorTests(unittest.TestCase):
+    def test_collects_source_context_without_writing_files(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from patchesentinel.investigator import investigate
+
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / "src" / "main.rs"
+            source.parent.mkdir()
+            source.write_text("fn main() {\\n    missing();\\n}\\n", encoding="utf-8")
+            log = "error[E0425]: cannot find value `missing` in this scope\\n --> src/main.rs:2:5"
+            result = investigate(log, directory)
+            self.assertEqual(result["diagnosis"]["category"], "rust.compile")
+            self.assertEqual(result["source_context"][0]["target_line"], 2)
+            self.assertFalse(result["repair_plan"]["automatic_changes"])
+            self.assertIn("src/main.rs", source.read_text(encoding="utf-8"))
+
+    def test_unresolved_module_candidates(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from patchesentinel.investigator import investigate
+
+        with TemporaryDirectory() as directory:
+            result = investigate("error[E0432]: unresolved import `crate::store`", directory)
+            self.assertEqual(result["module_check"]["module"], "store")
+            self.assertEqual(result["module_check"]["existing_paths"], [])
