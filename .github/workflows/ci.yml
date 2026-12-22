@@ -20,7 +20,8 @@ jobs:
       - name: Install package
         run: python -m pip install -e .
       - name: Verify package import
-        run: python -c "import os, sys; print(os.getcwd()); print(sys.path); print(os.listdir('.')); print(os.listdir('patchsentinel')); import patchesentinel; print(patchsentinel.__file__)"
+        run: |
+          python -c 'import os, sys, importlib.util; root=os.path.abspath("."); sys.path.insert(0, root); print(root); print(os.path.isdir(root + "/patchsentinel"), os.path.isfile(root + "/patchsentinel/__init__.py")); print(importlib.util.find_spec("patchsentinel")); import patchesentinel; print(patchesentinel.__file__)'
       - name: Run unit tests
         env:
           PYTHONPATH: ${{ github.workspace }}
