@@ -43,6 +43,7 @@ textarea{width:100%;min-height:250px;resize:vertical;background:#091321;border:1
         <div class="item" style="grid-column:1/-1"><h3>Recommended next step</h3><p id="next">—</p></div>
       </div>
       <div class="evidence"><h3 class="hint">Source evidence</h3><div id="evidence"></div></div>
+      <div class="evidence"><h3 class="hint">Future AGI quality evaluation</h3><div id="futureagi"></div></div>
       <div class="actions"><button id="copy">Copy JSON report</button><span class="hint">Evidence references original log line numbers.</span></div>
     </section>
   </section>
@@ -64,7 +65,10 @@ $("analyze").addEventListener("click",async()=>{
   $("evidence").innerHTML="";
   if(data.evidence.length){for(const item of data.evidence){const pre=document.createElement("pre");pre.textContent="Line "+item.line+"  "+item.text;$("evidence").appendChild(pre);}}
   else $("evidence").textContent="No matching evidence found.";
-  $("result").classList.add("visible");$("message").textContent="Analysis complete.";
+  const evaluation=$("futureagi");evaluation.innerHTML="";
+  if(data.futureagi?.available){for(const [name,check] of Object.entries(data.futureagi.checks||{})){const card=document.createElement("div");card.className="item";const heading=document.createElement("h3");heading.textContent=name.replaceAll("_"," ");const detail=document.createElement("p");detail.textContent=(check.passed?"PASS":"FAIL")+" · "+(check.reason||"No detail");card.append(heading,detail);evaluation.appendChild(card);}}
+  else{const note=document.createElement("p");note.className="hint";note.textContent=data.futureagi?.reason||"Future AGI evaluation is not configured on this server.";evaluation.appendChild(note);}
+  $("result").classList.add("visible");$("message").textContent="Analysis and evaluation complete.";
  }catch(error){$("error").textContent=error.message;$("message").textContent="";}
  finally{$("analyze").disabled=false;}
 });
