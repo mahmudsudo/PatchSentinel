@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from .engine import analyze
+from .investigator import investigate
 
 
 def render_text(report) -> str:
@@ -31,6 +32,10 @@ def main(argv: list[str] | None = None) -> int:
     command = sub.add_parser("analyze", help="Analyze a CI log file or stdin.")
     command.add_argument("log", help="Path to log file, or '-' for stdin.")
     command.add_argument("--format", choices=("text", "json"), default="text")
+    investigation = sub.add_parser("investigate", help="Analyze a log and collect safe repository context.")
+    investigation.add_argument("log", help="Path to log file, or '-' for stdin.")
+    investigation.add_argument("--repo", default=".", help="Repository root (default: current directory).")
+    investigation.add_argument("--format", choices=("text", "json"), default="json")
     evaluation = sub.add_parser("evaluate", help="Evaluate report quality with Future AGI local metrics.")
     evaluation.add_argument("log", help="Path to log file, or '-' for stdin.")
     args = parser.parse_args(argv)
@@ -39,6 +44,27 @@ def main(argv: list[str] | None = None) -> int:
     except OSError as exc:
         print(f"patchsentinel: {exc}", file=sys.stderr)
         return 2
+
+    if args.command == "investigate":
+        result = investigate(content, args.repo)
+        if args.format == "json":
+            print(json.dumps(result, indent=2))
+        else:
+            diagnosis = result["diagnosis"]
+            print(f"FAILED  {diagnosis['title']} ({diagnosis['confidence']} confidence)")
+            print(f"Cause: {diagnosis['likely_cause']}")
+            print(f"Next: {diagnosis['next_step']}")
+            for source in result["source_context"]:
+                print(f"\n{source['path']}:{source['target_line']}")
+                for line in source["excerpt"]:
+                    print(f"{line['line']:>5} | {line['text']}")
+            if result["module_check"]:
+                print(f"\nModule check: {result['module_check']}")
+            print("\nRepair plan:")
+            for action in result["repair_plan"]["validation"]:
+                print(f"- {action}")
+        return 0 if diagnosis["category"] != "unknown" else 1
+
     report = analyze(content)
     if args.command == "evaluate":
         from .futureagi import evaluate_report
