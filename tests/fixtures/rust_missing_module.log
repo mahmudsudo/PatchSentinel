@@ -1,0 +1,7 @@
+   Compiling demo v0.1.0 (/workspace/demo)
+error[E0432]: unresolved import `crate::store`
+ --> src/main.rs:4:5
+  |
+4 | use crate::store::Cache;
+  |     ^^^^^^^^^^^^^^^^^^^ no `store` in the root
+error: could not compile `demo` due to previous error
