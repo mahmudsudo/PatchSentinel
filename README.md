@@ -18,22 +18,29 @@ A failed pipeline often leaves an engineer scanning thousands of lines to find o
 - Includes tests and a GitHub Actions CI workflow.
 - Provides a browser demo and JSON HTTP API.
 - Can inspect repository source context without modifying files.
+- Uses Future AGI Agent Learning Kit to evaluate diagnosis reports with local quality checks.
 
 ## Quick start
 
 Requires Python 3.11+.
 
 ```bash
+python -m pip install -e .
 python -m patchsentinel analyze ./ci.log
 cat ./ci.log | python -m patchsentinel analyze -
 python -m patchsentinel analyze ./ci.log --format json
 python -m patchsentinel investigate ./ci.log --repo .
 python -m patchsentinel serve --host 127.0.0.1 --port 8000
-python -m pip install -e .
+```
+
+The core analyzer has no runtime dependencies. To run the Future AGI evaluation command, install the optional integration:
+
+```bash
+python -m pip install -e '.[futureagi]'
 python -m patchsentinel evaluate ./ci.log
 ```
 
-No runtime dependencies are required.
+The evaluation uses Future AGI's `agent-learning-kit==0.3.8` local evaluator. The built-in checks run locally and do not require API credentials.
 
 ## Example
 
