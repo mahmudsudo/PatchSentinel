@@ -33,14 +33,14 @@ python -m patchsentinel investigate ./ci.log --repo .
 python -m patchsentinel serve --host 127.0.0.1 --port 8000
 ```
 
-The core analyzer has no runtime dependencies. Install optional integrations only when needed. Future AGI evaluation uses the Agent Learning Kit local evaluator:
+The deterministic diagnosis engine uses the Python standard library. The package installs Future AGI's `agent-learning-kit==0.3.8` so report evaluation is available in both local and deployed runs:
 
 ```bash
-python -m pip install -e '.[futureagi]'
+python -m pip install -e .
 python -m patchsentinel evaluate ./ci.log
 ```
 
-The evaluation uses Future AGI's `agent-learning-kit==0.3.8` local evaluator. The built-in checks run locally and do not require API credentials. For optional OpenAI-assisted explanations, install `python -m pip install -e '.[ai]'` and configure `OPENAI_API_KEY`; otherwise the deterministic analyzer remains available.
+The built-in Future AGI checks run locally and do not require API credentials. For optional OpenAI-assisted explanations, install `python -m pip install -e '.[ai]'` and configure `OPENAI_API_KEY`; otherwise the deterministic analyzer remains available.
 
 ## Example
 
