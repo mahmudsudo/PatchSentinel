@@ -10,11 +10,10 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 authors = [{ name = "Mahmud Bello" }]
-dependencies = []
+dependencies = ["agent-learning-kit==0.3.8"]
 
 [project.optional-dependencies]
 ai = ["openai>=2.0.0,<3.0.0"]
-futureagi = ["agent-learning-kit==0.3.8"]
 
 [project.scripts]
 patchsentinel = "patchsentinel.cli:main"
